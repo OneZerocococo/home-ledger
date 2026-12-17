@@ -101,8 +101,10 @@ function getUsers_() {
  */
 function parseRole_(v) {
   const s = String(v || '').trim();
-  if (/^(editor|編輯)$/i.test(s)) return 'editor';
-  if (/^(contributor|記帳)$/i.test(s)) return 'contributor';
+  // 與舊版相容:包含 editor / 編輯 就算 editor(例如「編輯者」)
+  if (/editor|編輯/i.test(s)) return 'editor';
+  // 包含 contribut(含常見拼法 contributer)/ 記帳 / 新增 就算 contributor
+  if (/contribut|記帳|新增/i.test(s)) return 'contributor';
   return 'viewer';
 }
 

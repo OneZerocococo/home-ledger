@@ -24,7 +24,7 @@ index.html 等根目錄檔  LIFF 前端(GitHub Pages 直接從根目錄發布)
 
 名單放在試算表「設定」工作表,欄位:`userId`、`名稱`、`角色`、`請款通知`。
 
-- `角色` 填 `editor`(或「編輯」)、`contributor`(或「記帳」)、`viewer`;其他值一律視為 viewer。
+- `角色` 填 `editor`(含「editor」或「編輯」即可)、`contributor`(含「contributor」「記帳」或「新增」即可)、`viewer`;其他值一律視為 viewer。
 - `請款通知` 填「是」的人,在有人新增請款時會收到 LINE 推播(自己記的不會通知自己)。對方必須已加官方帳號為好友。
 
 ### 請款推播與免費額度
