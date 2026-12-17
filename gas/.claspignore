@@ -1,0 +1,4 @@
+# 只上傳 Apps Script 需要的檔案
+**/**
+!*.gs
+!appsscript.json
