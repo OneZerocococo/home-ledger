@@ -324,16 +324,16 @@
         }
       }
     }
-    const sub = [r.note, mode === 'pending' ? r.date : '', r.reimburse ? '墊付：' + r.payer : '', '記錄：' + r.recorder]
+    // 第三排:日期(請款頁)、墊付人、記錄人
+    const meta = [mode === 'pending' ? r.date : '', r.reimburse ? '墊付：' + r.payer : '', '記錄：' + r.recorder]
       .filter(Boolean).join(' · ');
     return '<div class="item ' + (isIn ? 'in' : 'out') + '">' +
       '<span class="dot" aria-hidden="true"></span>' +
       '<div class="cat"><span class="no">#' + r.id + '</span>' + esc(r.category) + badge + '</div>' +
-      // 沒有按鈕時金額佔兩列、垂直置中;有按鈕時金額在上、按鈕在下
-      '<div class="amt ' + (isIn ? 'in' : 'out') + (ops ? '' : ' tall') + '">' + (isIn ? '+' : '−') + money(r.amount) + '</div>' +
-      (ops
-        ? '<div class="row2"><div class="note">' + esc(sub) + '</div><div class="ops">' + ops + '</div></div>'
-        : '<div class="note">' + esc(sub) + '</div>') +
+      '<div class="amt ' + (isIn ? 'in' : 'out') + '">' + (isIn ? '+' : '−') + money(r.amount) + '</div>' +
+      (r.note ? '<div class="note">' + esc(r.note) + '</div>' : '') +
+      '<div class="meta-row"><div class="meta">' + esc(meta) + '</div>' +
+      (ops ? '<div class="ops">' + ops + '</div>' : '') + '</div>' +
       '</div>';
   }
 
