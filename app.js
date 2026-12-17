@@ -80,7 +80,12 @@
     });
   }
 
-  function isEditor() { return state.user && state.user.role === 'editor'; }
+  function isEditor() { return !!state.user && state.user.role === 'editor'; }
+  // editor / contributor 可新增
+  function canAdd() { return !!state.user && (state.user.role === 'editor' || state.user.role === 'contributor'); }
+  // 後端依角色與建立者算好 canEdit(contributor 只能改自己新增的)
+  // editor 一律可改(也相容尚未更新的舊版後端,舊版不會回傳 canEdit)
+  function canEditRecord(r) { return isEditor() || (canAdd() && !!r.canEdit); }
 
   // 登入 token 被後端拒絕時只重試一次,避免無限循環
   function relogin() {
@@ -108,7 +113,7 @@
   /* ---------- 畫面切換 ---------- */
 
   function showTab(name) {
-    if (name === 'add' && !isEditor()) name = 'list';
+    if (name === 'add' && !canAdd()) name = 'list';
     document.querySelectorAll('.tab').forEach((s) => { s.hidden = s.id !== 'tab-' + name; });
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
     if (name === 'list') loadList();
@@ -118,8 +123,8 @@
 
   function renderHeader() {
     $('#who').innerHTML = esc(state.user.name) +
-      '<span class="role">' + (isEditor() ? '可編輯' : '唯讀') + '</span>';
-    if (!isEditor()) $('#tabs button[data-tab=add]').hidden = true;
+      '<span class="role">' + (isEditor() ? '可編輯' : canAdd() ? '可新增' : '唯讀') + '</span>';
+    if (!canAdd()) $('#tabs button[data-tab=add]').hidden = true;
   }
 
   /* ---------- 表單 ---------- */
@@ -286,12 +291,13 @@
         : '<span class="badge pending">待撥款</span>';
     }
     let ops = '';
-    if (isEditor()) {
-      if (mode === 'pending') {
-        ops = '<button type="button" class="settle" data-op="settle" data-id="' + r.id + '">已撥款</button>';
-      } else {
-        ops = '<button type="button" data-op="edit" data-id="' + r.id + '">編輯</button>' +
-              '<button type="button" data-op="del" data-id="' + r.id + '">刪除</button>';
+    if (mode === 'pending') {
+      // 核銷只有 editor 能做
+      if (isEditor()) ops = '<button type="button" class="settle" data-op="settle" data-id="' + r.id + '">已撥款</button>';
+    } else {
+      if (canEditRecord(r)) ops += '<button type="button" data-op="edit" data-id="' + r.id + '">編輯</button>';
+      if (isEditor()) {
+        ops += '<button type="button" data-op="del" data-id="' + r.id + '">刪除</button>';
         if (r.reimburse && r.status === '已撥款') {
           ops += '<button type="button" data-op="unsettle" data-id="' + r.id + '">退回待撥</button>';
         }
