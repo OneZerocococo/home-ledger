@@ -52,6 +52,24 @@
     return currentMonth() + '-' + String(d.getDate()).padStart(2, '0');
   }
 
+  const EN_MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+  const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+
+  function renderMonth(ym) {
+    const [y, m] = ym.split('-').map(Number);
+    $('#m-month').value = ym;
+    $('#m-year').textContent = y;
+    $('#m-num').textContent = m;
+    $('#m-en').textContent = EN_MONTHS[m - 1] || '';
+  }
+
+  function dayRow(date) {
+    const [y, m, d] = date.split('-').map(Number);
+    const wd = new Date(y, m - 1, d).getDay();
+    return '<div class="day"><b>' + String(m).padStart(2, '0') + '/' + String(d).padStart(2, '0') + '</b>' +
+      '<span class="wd' + (wd === 0 || wd === 6 ? ' we' : '') + '">' + WEEKDAYS[wd] + '</span></div>';
+  }
+
   function shiftMonth(ym, delta) {
     const [y, m] = ym.split('-').map(Number);
     const d = new Date(y, m - 1 + delta, 1);
@@ -122,8 +140,11 @@
   }
 
   function renderHeader() {
-    $('#who').innerHTML = esc(state.user.name) +
-      '<span class="role">' + (isEditor() ? '可編輯' : canAdd() ? '可新增' : '唯讀') + '</span>';
+    const name = String(state.user.name);
+    const role = isEditor() ? 'editor' : canAdd() ? 'contributor' : 'viewer';
+    const stamp = { editor: '編輯', contributor: '記帳', viewer: '唯讀' }[role];
+    $('#who').innerHTML = '<span class="name">' + esc(/^\d+$/.test(name) ? 'No.' + name : name) + '</span>' +
+      '<span class="stamp role-' + role + '" title="' + { editor: '可編輯', contributor: '可新增', viewer: '唯讀' }[role] + '">' + stamp + '</span>';
     if (!canAdd()) $('#tabs button[data-tab=add]').hidden = true;
   }
 
@@ -245,7 +266,7 @@
 
   async function loadList(force) {
     const month = state.month;
-    $('#m-month').value = month;
+    renderMonth(month);
     const box = $('#list');
     if (!force && state.listCache[month]) { renderList(state.listCache[month]); return; }
     box.innerHTML = '<p class="empty">載入中…</p>';
@@ -275,7 +296,7 @@
 
     let html = '', lastDate = '';
     records.forEach((r) => {
-      if (r.date !== lastDate) { html += '<div class="day">' + esc(r.date) + '</div>'; lastDate = r.date; }
+      if (r.date !== lastDate) { html += dayRow(r.date); lastDate = r.date; }
       html += itemHtml(r, 'list');
     });
     box.innerHTML = html;
@@ -303,13 +324,16 @@
         }
       }
     }
-    const sub = [r.note, mode === 'pending' ? r.date : '', r.reimburse ? '墊付:' + r.payer : '', '記錄:' + r.recorder]
+    const sub = [r.note, mode === 'pending' ? r.date : '', r.reimburse ? '墊付：' + r.payer : '', '記錄：' + r.recorder]
       .filter(Boolean).join(' · ');
-    return '<div class="item">' +
-      '<div class="main"><div class="cat">#' + r.id + ' ' + esc(r.category) + badge + '</div>' +
-      '<div class="note">' + esc(sub) + '</div></div>' +
-      '<div class="amt ' + (isIn ? 'in' : 'out') + '">' + (isIn ? '+' : '-') + money(r.amount) + '</div>' +
-      (ops ? '<div class="ops">' + ops + '</div>' : '') +
+    return '<div class="item ' + (isIn ? 'in' : 'out') + '">' +
+      '<span class="dot" aria-hidden="true"></span>' +
+      '<div class="cat"><span class="no">#' + r.id + '</span>' + esc(r.category) + badge + '</div>' +
+      // 沒有按鈕時金額佔兩列、垂直置中;有按鈕時金額在上、按鈕在下
+      '<div class="amt ' + (isIn ? 'in' : 'out') + (ops ? '' : ' tall') + '">' + (isIn ? '+' : '−') + money(r.amount) + '</div>' +
+      (ops
+        ? '<div class="row2"><div class="note">' + esc(sub) + '</div><div class="ops">' + ops + '</div></div>'
+        : '<div class="note">' + esc(sub) + '</div>') +
       '</div>';
   }
 
@@ -388,7 +412,7 @@
     let html = '';
     Object.keys(groups).forEach((p) => {
       const sum = groups[p].reduce((s, r) => s + r.amount, 0);
-      html += '<div class="payer-group"><h3><span>撥款給 ' + esc(p) + '</span><span>' + money(sum) + '</span></h3>';
+      html += '<div class="payer-group"><h3><span>撥款給 <span class="hl">' + esc(p) + '</span></span><span class="sum">' + money(sum) + '</span></h3>';
       groups[p].forEach((r) => { html += itemHtml(r, 'pending'); });
       html += '</div>';
     });
