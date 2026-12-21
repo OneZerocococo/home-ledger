@@ -3,33 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F6F1E6">
+<meta name="theme-color" content="#A95A43">
 <title>家用帳本</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Oswald:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
-<body>
+<body data-tab="list">
 
-<header class="top">
-  <div class="brand">
-    <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
-      <rect x="6" y="3.5" width="19" height="23" rx="2.5" stroke="#3B3A36" stroke-width="1.6"/>
-      <path d="M10 3.5v23" stroke="#3B3A36" stroke-width="1.6"/>
-      <path d="M3.5 8.5h5M3.5 13h5M3.5 17.5h5M3.5 22h5" stroke="#3B3A36" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M14 10h7M14 14h5" stroke="#B5523B" stroke-width="1.6" stroke-linecap="round"/>
-    </svg>
-    <h1>家用帳本</h1>
+<header class="hero" id="hero" hidden>
+  <div class="hero-top">
+    <h1 id="hero-title">家用帳本</h1>
+    <div id="who" class="who"></div>
   </div>
-  <div id="who" class="who"></div>
+
+  <div class="month-nav" id="month-nav">
+    <button type="button" class="round" id="m-prev" aria-label="上個月">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <label class="month-pick">
+      <select id="m-select" aria-label="選擇月份"></select>
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </label>
+    <button type="button" class="round" id="m-next" aria-label="下個月">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <!-- 清單:本月摘要 -->
+  <div class="hero-sum only-list">
+    <div class="bal">
+      <span class="bal-label">本月結餘</span>
+      <span class="bal-num"><small>TWD</small><b id="t-balance">0</b></span>
+    </div>
+    <div class="io">
+      <div>
+        <i class="io-ic in"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 14.5v-11M4.5 8L9 3.5 13.5 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+        <span><small>收入</small><b id="t-income">0</b></span>
+      </div>
+      <div>
+        <i class="io-ic out"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3.5v11M4.5 10L9 14.5 13.5 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+        <span><small>支出</small><b id="t-expense">0</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 請款:待撥款合計 -->
+  <div class="hero-sum only-pending">
+    <div class="bal">
+      <span class="bal-label">待撥款合計<small id="p-summary"></small></span>
+      <span class="bal-num"><small>TWD</small><b id="p-total">0</b></span>
+    </div>
+  </div>
 </header>
 
 <main id="app" hidden>
 
   <!-- 記一筆 / 編輯 -->
   <section id="tab-add" class="tab pad" hidden>
-    <div class="card taped form-card">
+    <div class="card form-card">
       <h2 id="form-title">記一筆</h2>
       <form id="form" autocomplete="off">
         <input type="hidden" id="f-id">
@@ -48,7 +81,7 @@
         </label>
 
         <label>說明
-          <input id="f-note" type="text" maxlength="200" placeholder="例如:午餐、10月電費">
+          <input id="f-note" type="text" maxlength="200" placeholder="例如：午餐、10月電費">
         </label>
 
         <label>日期
@@ -58,7 +91,7 @@
         <div id="f-reimburse-box" class="check-row">
           <label class="check">
             <input id="f-reimburse" type="checkbox">
-            <span>需請款(先墊付,之後撥款)</span>
+            <span>需請款（先墊付，之後撥款）</span>
           </label>
           <label id="f-payer-row" hidden>墊付人
             <select id="f-payer"></select>
@@ -75,50 +108,45 @@
 
   <!-- 清單 -->
   <section id="tab-list" class="tab" hidden>
-    <div class="card taped month-card">
-      <button type="button" class="round" id="m-prev" aria-label="上個月">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <label class="month-pick">
-        <span class="m-year" id="m-year"></span>
-        <span class="m-num"><b id="m-num"></b><small>月</small></span>
-        <span class="m-en" id="m-en"></span>
-        <input type="month" id="m-month" aria-label="選擇月份">
-      </label>
-      <button type="button" class="round" id="m-next" aria-label="下個月">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M7 4l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </div>
-
-    <div class="card totals" aria-label="本月摘要">
-      <div><span>收入</span><b id="t-income">0</b></div>
-      <div><span>支出</span><b id="t-expense">0</b></div>
-      <div><span>本月結餘</span><b id="t-balance">0</b></div>
-    </div>
-
     <div class="cum">
-      <span class="cum-label">累計結餘<small>(至本月底)</small></span>
-      <span class="leader" aria-hidden="true"></span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="6" width="17" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.7"/><circle cx="16.5" cy="14.5" r="1.2" fill="currentColor"/></svg>
+      <span class="cum-label">累計結餘<small>至本月底</small></span>
       <b id="t-cum">0</b>
     </div>
-
-    <div class="page" id="list" aria-label="明細"></div>
+    <div class="pad" id="list" aria-label="明細"></div>
   </section>
 
   <!-- 請款核銷 -->
-  <section id="tab-pending" class="tab" hidden>
-    <div class="pad">
-      <h2 class="title"><span class="hl">待撥款</span></h2>
-      <p class="muted" id="p-summary"></p>
+  <section id="tab-pending" class="tab pad" hidden>
+    <div id="p-tools" class="p-tools" hidden>
+      <label class="pick-all">
+        <input type="checkbox" id="p-all">
+        <span>全選</span>
+      </label>
+      <span class="muted" id="p-picked-hint"></span>
     </div>
-    <div class="page" id="pending"></div>
+    <div id="pending"></div>
+  </section>
+
+  <!-- 統計 -->
+  <section id="tab-stats" class="tab pad" hidden>
+    <div id="stats"></div>
   </section>
 
 </main>
 
+<!-- 請款:勾選後的動作列 -->
+<div id="settle-bar" class="settle-bar" hidden>
+  <div class="sb-info">
+    <span>已選 <b id="sb-count">0</b> 筆</span>
+    <b class="sb-total" id="sb-total">0</b>
+  </div>
+  <button type="button" class="primary" id="sb-go" disabled>標記已撥款</button>
+</div>
+
 <nav id="tabs" class="tabs" aria-label="主選單" hidden>
   <button type="button" data-tab="add">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15.5 4.5l4 4L9 19H5v-4L15.5 4.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13 7l4 4" stroke="currentColor" stroke-width="1.7"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
     <span>記一筆</span>
   </button>
   <button type="button" data-tab="list">
@@ -126,8 +154,12 @@
     <span>清單</span>
   </button>
   <button type="button" data-tab="pending">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M8.8 7.5L12 11.5l3.2-4M12 11.5V17M9 12.5h6M9 15h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4v-17z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8h6M9 11.5h6M9 15h3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
     <span>請款</span>
+  </button>
+  <button type="button" data-tab="stats">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.5V12h8.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    <span>統計</span>
   </button>
 </nav>
 
@@ -135,9 +167,9 @@
 
 <div id="screen-blocked" class="screen" hidden>
   <h2>尚未開通</h2>
-  <p>你還不在使用者名單中。請把下面這串 userId 傳給帳本管理者:</p>
+  <p>你還不在使用者名單中。請把下面這串 userId 傳給帳本管理者：</p>
   <code id="blocked-userid"></code>
-  <p class="muted">管理者將它貼進試算表「設定」工作表並設定角色後,重新開啟此頁即可。</p>
+  <p class="muted">管理者將它貼進試算表「設定」工作表並設定角色後，重新開啟此頁即可。</p>
 </div>
 
 <div id="screen-error" class="screen" hidden>
@@ -147,7 +179,7 @@
 </div>
 
 <div id="confirm" class="modal" hidden>
-  <div class="modal-box card taped">
+  <div class="modal-box">
     <p id="confirm-text"></p>
     <div class="actions">
       <button type="button" class="ghost" id="confirm-no">取消</button>
@@ -159,7 +191,7 @@
 <div id="toast" class="toast" hidden></div>
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="config.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

@@ -44,6 +44,7 @@ function handleApi_(data) {
       update: { perm: 'add', fn: apiUpdate_ },
       delete: { perm: 'editor', fn: apiDelete_ },
       settle: { perm: 'editor', fn: apiSettle_ },
+      settleMany: { perm: 'editor', fn: apiSettleMany_ },
       unsettle: { perm: 'editor', fn: apiUnsettle_ },
     };
 
@@ -123,6 +124,16 @@ function apiDelete_(data) {
 
 function apiSettle_(data) {
   return { record: settleRecord_(Number(data.id), true) };
+}
+
+/** 批次核銷:ids 為 id 陣列;已撥款或非請款的項目會略過 */
+function apiSettleMany_(data, user) {
+  const ids = (Array.isArray(data.ids) ? data.ids : [])
+    .map(Number)
+    .filter(function (n) { return n > 0; });
+  if (!ids.length) throw apiError_('BAD_IDS', '請先勾選要核銷的項目');
+  if (ids.length > 500) throw apiError_('BAD_IDS', '一次最多核銷 500 筆');
+  return { records: settleRecords_(ids).map(function (r) { return publicRecord_(r, user); }) };
 }
 
 function apiUnsettle_(data) {

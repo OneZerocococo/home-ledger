@@ -119,6 +119,7 @@ index.html 等根目錄檔  LIFF 前端(GitHub Pages 直接從根目錄發布)
   | 記一筆 | `https://liff.line.me/<LIFF_ID>?page=add` |
   | 清單 | `https://liff.line.me/<LIFF_ID>?page=list` |
   | 請款 | `https://liff.line.me/<LIFF_ID>?page=pending` |
+  | 統計 | `https://liff.line.me/<LIFF_ID>?page=stats` |
 
 - 顯示期間設長一點,預設顯示「開啟」,儲存。
 

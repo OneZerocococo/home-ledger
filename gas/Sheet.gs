@@ -339,6 +339,29 @@ function settleRecord_(id, settled) {
   });
 }
 
+/** 批次標記已撥款:一次讀整張表,只更新仍是「待撥款」的項目,回傳實際更新的記錄 */
+function settleRecords_(ids) {
+  return withLock_(function () {
+    const sh = recordsSheet_();
+    const last = sh.getLastRow();
+    if (last < 2) return [];
+    const rows = sh.getRange(2, 1, last - 1, RECORD_HEADERS.length).getValues();
+    const want = {};
+    ids.forEach(function (id) { want[id] = true; });
+    const today = parseDateInput_(today_());
+    const done = [];
+    rows.forEach(function (row, i) {
+      const rec = rowToRecord_(row, i + 2);
+      if (!want[rec.id] || !rec.reimburse || rec.status !== '待撥款') return;
+      sh.getRange(i + 2, 10, 1, 2).setValues([['已撥款', today]]);
+      row[9] = '已撥款';
+      row[10] = today;
+      done.push(rowToRecord_(row, i + 2));
+    });
+    return done;
+  });
+}
+
 /* ---------- 查詢 ---------- */
 
 function listMonth_(month, records) {
